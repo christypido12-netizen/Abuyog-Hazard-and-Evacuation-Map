@@ -1,0 +1,6 @@
+﻿name,category,risk,barangay,lat,lng,notes,nearest,preferred,data_status
+Abuyog Community College (ACC) Evacuation Center,Evacuation Center,Safe,Bunga,10.7578,125.004,Capacity: ~200 persons (~40-50 families) in main 2-level RAPID building.,,Yes,Unverified manually entered data copied from the supplied CodePen
+New Taligue KALAHI Evacuation Center,Evacuation Center,Safe,New Taligue,10.6785,124.9912,Capacity: ~150-250 persons (~30-50 families); serves upland barangays.,,No,Unverified manually entered data copied from the supplied CodePen
+Balocawe (Lacdas) Evacuation Site,Evacuation Center,Safe,Balocawe,10.7615,124.985,Capacity: ~200-300 persons (~40-60 families); inland relocation site.,,No,Unverified manually entered data copied from the supplied CodePen
+Abuyog National High School,Evacuation Center,Safe,Santo Niño,10.7386,125.0211,"Capacity: ~800-1,200+ persons (~160-250 families) across 35+ classrooms.",,No,Unverified manually entered data copied from the supplied CodePen
+Abuyog South Central School,Evacuation Center,Safe,Poblacion,10.7422,125.0148,Capacity: ~500-750 persons (~100-150 families) across ~20-25 classrooms.,,No,Unverified manually entered data copied from the supplied CodePen
