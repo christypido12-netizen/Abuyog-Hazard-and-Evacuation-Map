@@ -10,11 +10,12 @@
    1. GITHUB DATA SOURCES
 ===================================================== */
 
+
 const HAZARDS_URL =
-  "https://raw.githubusercontent.com/christypido12-netizen/Abuyog-Hazard-Map/refs/heads/main/hazards.geojson";
+  "https://raw.githubusercontent.com/christypido12-netizen/Abuyog-Hazard-and-Evacuation-Map/main/hazards.geojson";
 
 const EVACUATION_URL =
-  "https://raw.githubusercontent.com/christypido12-netizen/Abuyog-Hazard-Map/refs/heads/main/evacuation_centers.csv";
+  "https://raw.githubusercontent.com/christypido12-netizen/Abuyog-Hazard-and-Evacuation-Map/main/Evacuation%20Center.csv";
 
 
 /* =====================================================
