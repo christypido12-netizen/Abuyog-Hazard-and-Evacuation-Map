@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Abuyog, Leyte Interactive Hazard & Evacuation WebGIS</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+  <!-- Project CSS -->
+  <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+
+  <header class="app-header">
+    <div class="header-title">
+      <h1>Abuyog, Leyte Interactive Hazard &amp; Evacuation WebGIS</h1>
+      <p>Disaster Risk Reduction &amp; Management (DRRM) Spatial Portal • Abuyog, Leyte (Region VIII)</p>
+    </div>
+
+    <div class="header-badge">CRS: WGS 84 (EPSG:4326)</div>
+  </header>
+
+  <main class="app-main">
+
+    <aside class="sidebar">
+
+      <!-- COMMAND REFERENCE POINT -->
+      <section class="panel-card">
+        <h2>Command Reference Point</h2>
+
+        <p class="ref-name">
+          Abuyog Municipal Hall &amp; MDRRMO
+        </p>
+
+        <p class="ref-coords">
+          10.7469° N, 125.0127° E
+        </p>
+
+        <button class="btn-primary" id="btn-reset-view">
+          Zoom to Abuyog Study Area
+        </button>
+      </section>
+
+
+      <!-- FILTERS -->
+      <section class="panel-card">
+        <h2>Filter Layers &amp; Risk Level</h2>
+
+        <div class="filter-group">
+
+          <label>
+            <input type="checkbox" class="layer-filter" value="Flood" checked>
+            Flood-Prone Zones
+          </label>
+
+          <label>
+            <input type="checkbox" class="layer-filter" value="Landslide" checked>
+            Landslide-Prone Areas
+          </label>
+
+          <label>
+            <input type="checkbox" class="layer-filter" value="Evacuation Center" checked>
+            Evacuation Centers
+          </label>
+
+        </div>
+
+        <div class="risk-select">
+          <label for="risk-filter">Risk Level Filter:</label>
+
+          <select id="risk-filter">
+            <option value="ALL">All Risk Levels</option>
+            <option value="High">High Risk</option>
+            <option value="Moderate">Moderate Risk</option>
+            <option value="Low">Low Risk</option>
+            <option value="Safe">Safe</option>
+          </select>
+        </div>
+      </section>
+
+
+      <!-- MAP LEGEND -->
+      <section class="panel-card">
+        <h2>Map Legend &amp; Symbols</h2>
+
+        <ul class="legend-list">
+
+          <li>
+            <span class="legend-marker high-marker"></span>
+            <span>High Risk</span>
+          </li>
+
+          <li>
+            <span class="legend-marker moderate-marker"></span>
+            <span>Moderate Risk</span>
+          </li>
+
+          <li>
+            <span class="legend-marker low-marker"></span>
+            <span>Low Risk</span>
+          </li>
+
+          <li>
+            <span class="legend-marker evacuation-marker">+</span>
+            <span>Evacuation Center</span>
+          </li>
+
+          <li>
+            <span class="legend-marker command-marker"></span>
+            <span>Municipal Hall / MDRRMO</span>
+          </li>
+
+        </ul>
+      </section>
+
+
+      <!-- FEATURE DIRECTORY -->
+      <section class="panel-card">
+        <h2>Spatial Feature Directory</h2>
+
+        <p class="candidate-note">
+          Displayed Features:
+          <strong id="feature-count">0</strong>
+        </p>
+
+        <ul id="feature-list" class="feature-list">
+          <li>Loading spatial features...</li>
+        </ul>
+      </section>
+
+    </aside>
+
+
+    <!-- MAP -->
+    <section class="map-wrapper">
+      <div id="map"></div>
+    </section>
+
+  </main>
+
+
+  <!-- FOOTER -->
+  <footer class="app-footer">
+    <span>
+      Advanced ICT for Geodetic Engineering • Abuyog, Leyte WebGIS Project
+    </span>
+
+    <span>
+      Abuyog MDRRMO • MGB Region VIII • PAGASA Hazard Maps
+    </span>
+  </footer>
+
+
+  <!-- Leaflet JavaScript -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Project JavaScript -->
+  <script src="./script.js"></script>
+
+</body>
+</html>
