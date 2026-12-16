@@ -1,0 +1,460 @@
+
+/* ==========================================
+   ABUYOG WEBGIS
+   EMERALD & OBSIDIAN THEME
+========================================== */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: #0b1120;
+  color: #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+
+/* ==========================================
+   HEADER
+========================================== */
+
+.app-header {
+  background: linear-gradient(90deg, #064e3b, #0f172a);
+  border-bottom: 3px solid #10b981;
+  padding: 12px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.header-title h1 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.header-title p {
+  font-size: 0.8rem;
+  color: #a7f3d0;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+.header-badge {
+  background: #065f46;
+  color: #ecfdf5;
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid #34d399;
+  white-space: nowrap;
+}
+
+
+/* ==========================================
+   MAIN LAYOUT
+========================================== */
+
+.app-main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+
+/* ==========================================
+   SIDEBAR
+========================================== */
+
+.sidebar {
+  width: 330px;
+  min-width: 300px;
+  background: #111827;
+  border-right: 1px solid #1f2937;
+  padding: 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.panel-card {
+  background: #1f2937;
+  border: 1px solid #374151;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.panel-card h2 {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #34d399;
+  margin-bottom: 10px;
+}
+
+.ref-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #f9fafb;
+}
+
+.ref-coords {
+  font-size: 0.8rem;
+  color: #38bdf8;
+  margin: 5px 0 12px;
+  font-family: monospace;
+}
+
+.candidate-note {
+  font-size: 0.8rem;
+  color: #d1d5db;
+  line-height: 1.5;
+}
+
+
+/* ==========================================
+   BUTTON
+========================================== */
+
+.btn-primary {
+  width: 100%;
+  padding: 9px 12px;
+  background: #059669;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-primary:hover {
+  background: #047857;
+}
+
+
+/* ==========================================
+   FILTERS
+========================================== */
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.88rem;
+  margin-bottom: 12px;
+}
+
+.filter-group label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.filter-group input {
+  accent-color: #10b981;
+  width: 15px;
+  height: 15px;
+}
+
+.risk-select label {
+  display: block;
+  font-size: 0.8rem;
+  color: #d1d5db;
+  margin-bottom: 5px;
+}
+
+.risk-select select {
+  width: 100%;
+  padding: 8px;
+  border-radius: 6px;
+  background: #111827;
+  color: #f8fafc;
+  border: 1px solid #4b5563;
+  cursor: pointer;
+}
+
+
+/* ==========================================
+   MAP LEGEND
+   Matches JavaScript marker symbols
+========================================== */
+
+.legend-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  font-size: 0.84rem;
+}
+
+.legend-list li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #e5e7eb;
+}
+
+
+/* Common legend marker */
+
+.legend-marker {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+/* Hazard circles */
+
+.high-marker {
+  background: #e74c3c;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0,0,0,.4);
+}
+
+.moderate-marker {
+  background: #f39c12;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0,0,0,.4);
+}
+
+.low-marker {
+  background: #27ae60;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0,0,0,.4);
+}
+
+
+/* Evacuation center square */
+
+.evacuation-marker {
+  width: 20px;
+  height: 20px;
+  background: #3498db;
+  border: 2px solid #ffffff;
+  border-radius: 5px;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: bold;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(0,0,0,.4);
+}
+
+
+/* Municipal Hall reference marker */
+
+.command-marker {
+  width: 17px;
+  height: 17px;
+  background: #3388ff;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0,0,0,.4);
+}
+
+
+/* ==========================================
+   FEATURE DIRECTORY
+========================================== */
+
+.feature-list {
+  list-style: none;
+  max-height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.feature-list li {
+  padding: 8px 9px;
+  background: #111827;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  border-left: 4px solid #6b7280;
+  transition: background 0.2s;
+  line-height: 1.4;
+}
+
+.feature-list li:hover {
+  background: #374151;
+}
+
+.feature-info {
+  min-width: 0;
+}
+
+.feature-info strong {
+  display: block;
+  color: #f9fafb;
+}
+
+.feature-info small {
+  color: #9ca3af;
+}
+
+
+/* ==========================================
+   MAP
+========================================== */
+
+.map-wrapper {
+  flex: 1;
+  min-width: 0;
+  padding: 10px;
+  background: #0b1120;
+  display: flex;
+}
+
+#map {
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  border: 2px solid #065f46;
+  border-radius: 8px;
+  z-index: 1;
+}
+
+
+/* ==========================================
+   LEAFLET CONTROLS
+========================================== */
+
+.leaflet-control-layers,
+.leaflet-control-zoom {
+  border: 1px solid #374151 !important;
+  border-radius: 6px !important;
+  overflow: hidden;
+}
+
+.leaflet-control-layers {
+  background: #111827 !important;
+  color: #f1f5f9 !important;
+}
+
+.leaflet-control-layers label {
+  color: #f1f5f9;
+}
+
+.leaflet-control-layers-separator {
+  border-top: 1px solid #374151 !important;
+}
+
+
+/* ==========================================
+   MAP POPUPS
+========================================== */
+
+.map-popup {
+  font-family: "Segoe UI", sans-serif;
+  color: #0f172a;
+  min-width: 220px;
+}
+
+.map-popup h3 {
+  font-size: 0.95rem;
+  margin: 7px 0;
+  border-bottom: 1px solid #cbd5e1;
+  padding-bottom: 5px;
+}
+
+.map-popup p {
+  font-size: 0.82rem;
+  margin: 5px 0;
+  line-height: 1.4;
+}
+
+
+/* ==========================================
+   FOOTER
+========================================== */
+
+.app-footer {
+  background: #111827;
+  border-top: 1px solid #1f2937;
+  padding: 8px 20px;
+  font-size: 0.78rem;
+  color: #9ca3af;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+
+/* ==========================================
+   SCROLLBARS
+========================================== */
+
+.sidebar::-webkit-scrollbar,
+.feature-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-thumb,
+.feature-list::-webkit-scrollbar-thumb {
+  background: #374151;
+  border-radius: 10px;
+}
+
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 800px) {
+
+  body {
+    height: auto;
+    min-height: 100vh;
+    overflow: auto;
+  }
+
+  .app-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .app-main {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-width: 0;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .map-wrapper {
+    min-height: 520px;
+  }
+
+  #map {
+    min-height: 500px;
+  }
+
+  .app-footer {
+    flex-direction: column;
+  }
+
+}
