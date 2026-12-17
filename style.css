@@ -262,13 +262,29 @@ body {
 /* Municipal Hall reference marker */
 
 .command-marker {
-  width: 17px;
-  height: 17px;
+  width: 20px;
+  height: 20px;
   background: #3388ff;
   border: 2px solid #ffffff;
-  border-radius: 50%;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
   box-shadow: 0 2px 6px rgba(0,0,0,.4);
+  position: relative;
 }
+
+/* Inner White Circle */
+.command-marker::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: #ffffff;
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
 
 
 /* ==========================================
