@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,185 +5,154 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Abuyog, Leyte Interactive Hazard & Evacuation WebGIS</title>
 
-  <!-- Leaflet CSS -->
-  <link rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  >
 
-  <!-- Project CSS -->
   <link rel="stylesheet" href="./style.css">
 </head>
 
 <body>
-
-  <header class="app-header">
-    <div class="header-title">
-      <h1>Abuyog, Leyte Interactive Hazard &amp; Evacuation WebGIS</h1>
-      <p>Disaster Risk Reduction &amp; Management (DRRM) Spatial Portal • Abuyog, Leyte (Region VIII)</p>
+  <header class="main-header">
+    <div>
+      <h1>Abuyog, Leyte Interactive Hazard & Evacuation WebGIS</h1>
+      <p>Hazard Mapping and Evacuation Center Information System</p>
     </div>
 
-    <div class="header-badge">CRS: WGS 84 (EPSG:4326)</div>
+    <div class="crs-badge">WGS 84 | EPSG:4326</div>
   </header>
 
-  <main class="app-main">
-
+  <main class="app-container">
     <aside class="sidebar">
 
-      <!-- COMMAND REFERENCE POINT -->
       <section class="panel-card">
         <h2>Command Reference Point</h2>
 
-        <p class="ref-name">
-          Abuyog Municipal Hall &amp; MDRRMO
-        </p>
+        <div class="reference-info">
+          <h3>Abuyog Municipal Hall & MDRRMO</h3>
+          <p>Latitude: 10.7469° N</p>
+          <p>Longitude: 125.0127° E</p>
+        </div>
 
-        <p class="ref-coords">
-          10.7469° N, 125.0127° E
-        </p>
-
-        <button class="btn-primary" id="btn-reset-view">
-          Zoom to Abuyog Study Area
+        <button id="btn-reset-view" class="action-button">
+          Reset Map View
         </button>
       </section>
 
-
-      <!-- FILTERS -->
       <section class="panel-card">
-        <h2>Filter Layers &amp; Risk Level</h2>
+        <h2>Map Filters</h2>
 
-        <div class="filter-group">
+        <h3 class="subheading">Feature Type</h3>
 
-          <label>
-            <input type="checkbox" class="layer-filter" value="Flood" checked>
-            Flood-Prone Zones
-          </label>
+        <label class="filter-option">
+          <input type="checkbox" class="layer-filter" value="Flood" checked>
+          <span class="legend-symbol flood-symbol"></span>
+          Flood Hazard
+        </label>
 
-          <label>
-            <input type="checkbox" class="layer-filter" value="Landslide" checked>
-            Landslide-Prone Areas
-          </label>
+        <label class="filter-option">
+          <input type="checkbox" class="layer-filter" value="Landslide" checked>
+          <span class="legend-symbol landslide-symbol"></span>
+          Landslide Hazard
+        </label>
 
-          <label>
-            <input type="checkbox" class="layer-filter" value="Evacuation Center" checked>
-            Evacuation Centers
-          </label>
+        <label class="filter-option">
+          <input type="checkbox" class="layer-filter" value="Evacuation Center" checked>
+          <span class="legend-symbol evacuation-symbol"></span>
+          Evacuation Centers
+        </label>
 
+        <h3 class="subheading">Risk Level</h3>
+
+        <select id="risk-filter">
+          <option value="all">All Risk Levels</option>
+          <option value="high">High</option>
+          <option value="moderate">Moderate</option>
+          <option value="low">Low</option>
+        </select>
+      </section>
+
+      <section class="panel-card">
+        <h2>Map Legend</h2>
+
+        <div class="legend-item">
+          <span class="legend-symbol high-symbol"></span>
+          <span>High Risk</span>
         </div>
 
-        <div class="risk-select">
-          <label for="risk-filter">Risk Level Filter:</label>
+        <div class="legend-item">
+          <span class="legend-symbol moderate-symbol"></span>
+          <span>Moderate Risk</span>
+        </div>
 
-          <select id="risk-filter">
-            <option value="ALL">All Risk Levels</option>
-            <option value="High">High Risk</option>
-            <option value="Moderate">Moderate Risk</option>
-            <option value="Low">Low Risk</option>
-            <option value="Safe">Safe</option>
-          </select>
+        <div class="legend-item">
+          <span class="legend-symbol low-symbol"></span>
+          <span>Low Risk</span>
+        </div>
+
+        <div class="legend-item">
+          <span class="legend-symbol evacuation-symbol"></span>
+          <span>Evacuation Center</span>
+        </div>
+
+        <div class="legend-item">
+          <span class="legend-symbol command-symbol"></span>
+          <span>Command Reference Point</span>
         </div>
       </section>
 
-
-      <!-- MAP LEGEND -->
-      <section class="panel-card">
-        <h2>Map Legend &amp; Symbols</h2>
-
-        <ul class="legend-list">
-
-          <li>
-            <span class="legend-marker high-marker"></span>
-            <span>High Risk</span>
-          </li>
-
-          <li>
-            <span class="legend-marker moderate-marker"></span>
-            <span>Moderate Risk</span>
-          </li>
-
-          <li>
-            <span class="legend-marker low-marker"></span>
-            <span>Low Risk</span>
-          </li>
-
-          <li>
-            <span class="legend-marker evacuation-marker">+</span>
-            <span>Evacuation Center</span>
-          </li>
-
-          <li>
-            <span class="legend-marker command-marker"></span>
-            <span>Municipal Hall / MDRRMO</span>
-          </li>
-
-        </ul>
-      </section>
-
-
-      <!-- FEATURE DIRECTORY -->
       <section class="panel-card">
         <h2>Spatial Feature Directory</h2>
-
-        <p class="candidate-note">
-          Displayed Features:
-          <strong id="feature-count">0</strong>
+        <p class="directory-description">
+          Select a feature to locate it on the map.
         </p>
 
-        <ul id="feature-list" class="feature-list">
-          <li>Loading spatial features...</li>
-        </ul>
+        <div class="feature-count" id="feature-count">
+          Loading features...
+        </div>
+
+        <div id="feature-list" class="feature-list">
+          <p class="empty-message">Loading spatial data...</p>
+        </div>
       </section>
+
+      <section class="panel-card">
+        <h2>Download Spatial Data</h2>
+        <p class="directory-description">
+          Download the datasets used in this WebGIS.
+        </p>
+
+        <button id="downloadCSV" class="btn-download" disabled>
+          Download CSV
+        </button>
+
+        <button id="downloadGeoJSON" class="btn-download" disabled>
+          Download GeoJSON
+        </button>
+
+        <p id="download-status" class="download-status">
+          Preparing downloadable files...
+        </p>
+      </section>
+
+    
 
     </aside>
 
-
-    <!-- MAP -->
-    <section class="map-wrapper">
+    <section class="map-section">
       <div id="map"></div>
     </section>
-
   </main>
 
+  <footer class="main-footer">
+    <p>
+      Abuyog, Leyte Interactive Hazard & Evacuation WebGIS
+    </p>
+    <p>Developed for Geographic Information Systems</p>
+  </footer>
 
-
-<!-- FOOTER -->
-<footer class="app-footer">
-
-  <div class="footer-project">
-    <strong>
-      Advanced ICT for Geodetic Engineering • Abuyog, Leyte WebGIS Project
-    </strong>
-
-    <span>
-      Abuyog MDRRMO • MGB Region VIII • PAGASA Hazard Maps
-    </span>
-  </div>
-
-  <div class="footer-data-links">
-
-    <span class="footer-data-label">DOWNLOAD DATA:</span>
-
-    <a
-      href="https://github.com/christypido12-netizen/Abuyog-Hazard-and-Evacuation-Map/raw/refs/heads/main/Abuyog_Hazards.geojson"
-      download="Abuyog_Hazards.geojson">
-      ↓ Hazard Data (GeoJSON)
-    </a>
-
-    <a
-      href="https://github.com/christypido12-netizen/Abuyog-Hazard-and-Evacuation-Map/raw/refs/heads/main/Abuyog_Evacuation_Centers.csv"
-      download="Abuyog_Evacuation_Centers.csv">
-      ↓ Evacuation Centers (CSV)
-    </a>
-
-  </div>
-
-</footer>
-
-
-
-  <!-- Leaflet JavaScript -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-  <!-- Project JavaScript -->
   <script src="./script.js"></script>
-
 </body>
 </html>
