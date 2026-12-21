@@ -1,15 +1,8 @@
+// ==========================================
+// ABUYOG, LEYTE INTERACTIVE WEBGIS
+// ==========================================
 
-/* =====================================================
-   ABOYOG INTERACTIVE HAZARD & EVACUATION WEBGIS
-   Leaflet.js 1.9.4
-   Data source: GitHub
-===================================================== */
-
-
-/* =====================================================
-   1. GITHUB DATA SOURCES
-===================================================== */
-
+// DATA SOURCES
 
 const HAZARDS_URL =
   "https://raw.githubusercontent.com/christypido12-netizen/Abuyog-Hazard-and-Evacuation-Map/main/hazards.geojson";
@@ -17,56 +10,34 @@ const HAZARDS_URL =
 const EVACUATION_URL =
   "https://raw.githubusercontent.com/christypido12-netizen/Abuyog-Hazard-and-Evacuation-Map/main/Evacuation%20Center.csv";
 
+// COMMAND REFERENCE POINT
 
-/* =====================================================
-   2. CHECK LEAFLET
-===================================================== */
+const COMMAND_POINT = [10.7469, 125.0127];
 
-if (typeof L === "undefined") {
-  throw new Error(
-    "Leaflet library is missing. Check your Leaflet JavaScript CDN."
-  );
-}
+// MAP INITIALIZATION
 
+const map = L.map("map").setView([10.7250, 125.0020], 12);
 
-/* =====================================================
-   3. MAP INITIALIZATION
-===================================================== */
-
-const map = L.map("map", {
-  zoomControl: false
-}).setView([10.7250, 125.0020], 12);
-
-L.control.zoom({
-  position: "bottomright"
-}).addTo(map);
-
-
-/* =====================================================
-   4. BASEMAPS
-===================================================== */
+// BASE MAPS
 
 const osm = L.tileLayer(
   "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
   {
-    attribution: "&copy; OpenStreetMap contributors",
-    maxZoom: 19
+    attribution: "&copy; OpenStreetMap contributors"
   }
 );
 
 const topo = L.tileLayer(
   "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
   {
-    attribution: "&copy; OpenTopoMap contributors",
-    maxZoom: 17
+    attribution: "Map data: &copy; OpenStreetMap contributors, SRTM"
   }
 );
 
 const satellite = L.tileLayer(
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
   {
-    attribution: "Tiles &copy; Esri",
-    maxZoom: 19
+    attribution: "Tiles &copy; Esri"
   }
 );
 
@@ -74,550 +45,136 @@ osm.addTo(map);
 
 L.control.layers(
   {
-    "Street Map": osm,
+    "OpenStreetMap": osm,
     "Topographic": topo,
     "Satellite": satellite
   },
   null,
-  {
-    position: "topright"
-  }
+  { collapsed: true }
 ).addTo(map);
 
-
-/* =====================================================
-   5. RISK COLORS
-===================================================== */
-
-const riskColors = {
-  High: "#e74c3c",
-  Moderate: "#f39c12",
-  Low: "#27ae60",
-  Safe: "#3498db"
-};
-
-
-function getRiskColor(risk) {
-
-  const level = String(risk || "")
-    .trim()
-    .toLowerCase();
-
-  const colors = {
-    high: riskColors.High,
-    moderate: riskColors.Moderate,
-    low: riskColors.Low,
-    safe: riskColors.Safe
-  };
-
-  return colors[level] || "#7f8c8d";
-}
-
-
-/* =====================================================
-   6. CATEGORY NORMALIZATION
-===================================================== */
-
-function normalizeCategory(category) {
-
-  const value = String(category || "")
-    .trim()
-    .toLowerCase();
-
-  if (value.includes("flood")) {
-    return "flood";
-  }
-
-  if (value.includes("landslide")) {
-    return "landslide";
-  }
-
-  if (value.includes("evacuation")) {
-    return "evacuation center";
-  }
-
-  return value;
-}
-
-
-/* =====================================================
-   7. MAP ICONS
-===================================================== */
-
-// Hazard markers use risk-based colors.
-
-function createHazardIcon(risk) {
-
-  const color = getRiskColor(risk);
-
-  return L.divIcon({
-
-    className: "custom-map-icon",
-
-    html: `
-      <div style="
-        background:${color};
-        width:18px;
-        height:18px;
-        border:3px solid white;
-        border-radius:50%;
-        box-shadow:0 2px 6px rgba(0,0,0,.4);
-      "></div>
-    `,
-
-    iconSize: [24, 24],
-    iconAnchor: [12, 12]
-
-  });
-}
-
-
-// Evacuation centers use a distinct blue square marker.
-
-function createEvacuationIcon() {
-
-  return L.divIcon({
-
-    className: "custom-map-icon",
-
-    html: `
-      <div style="
-        background:#3498db;
-        width:27px;
-        height:27px;
-        border:2px solid white;
-        border-radius:6px;
-        display:flex;
-        justify-content:center;
-        align-items:center;
-        color:white;
-        font-size:17px;
-        font-weight:bold;
-        box-shadow:0 2px 6px rgba(0,0,0,.4);
-      ">+</div>
-    `,
-
-    iconSize: [31, 31],
-    iconAnchor: [15, 15]
-
-  });
-}
-
-
-/* =====================================================
-   8. MAP LAYERS
-===================================================== */
+// FEATURE LAYERS
 
 const hazardLayer = L.layerGroup().addTo(map);
-
 const evacuationLayer = L.layerGroup().addTo(map);
 
-const referenceLayer = L.layerGroup().addTo(map);
+// COMMAND REFERENCE MARKER
 
+const commandMarker = L.circleMarker(COMMAND_POINT, {
+  radius: 9,
+  color: "#ffffff",
+  weight: 2,
+  fillColor: "#10b981",
+  fillOpacity: 1
+}).addTo(map);
 
-/* =====================================================
-   9. MUNICIPAL HALL REFERENCE POINT
-   Coordinates are stored in JavaScript variables.
-===================================================== */
-
-const commandLat = 10.7469;
-const commandLng = 125.0127;
-
-const commandMarker = L.marker([
-  commandLat,
-  commandLng
-]).bindPopup(`
-  <div class="map-popup">
-
-    <h3>Abuyog Municipal Hall & MDRRMO</h3>
-
-    <p>
-      <strong>Location:</strong>
-      Loyonsawang
-    </p>
-
-    <p>Municipal reference location.</p>
-
-  </div>
+commandMarker.bindPopup(`
+  <div class="popup-title">Command Reference Point</div>
+  <strong>Abuyog Municipal Hall & MDRRMO</strong><br>
+  Latitude: 10.7469° N<br>
+  Longitude: 125.0127° E
 `);
 
-referenceLayer.addLayer(commandMarker);
-
-
-/* =====================================================
-   10. DATA STORAGE
-===================================================== */
+// DATA STORAGE
 
 let allFeatures = [];
 
+let hazardsRawData = null;
+let evacuationRawData = null;
 
-/* =====================================================
-   11. HTML TEXT PROTECTION
-===================================================== */
+// RISK COLORS
 
-function escapeHTML(value) {
+const riskColors = {
+  high: "#e74c3c",
+  moderate: "#f39c12",
+  low: "#27ae60",
+  safe: "#3498db",
+  unknown: "#7f8c8d"
+};
 
-  return String(value).replace(/[&<>"']/g, character => ({
+// ==========================================
+// HELPER FUNCTIONS
+// ==========================================
 
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-
-  })[character]);
-
+function normalizeText(value) {
+  return String(value ?? "").trim();
 }
 
+function normalizeCategory(value) {
+  const category = normalizeText(value).toLowerCase();
 
-/* =====================================================
-   12. POPUP CONTENT
-   Supports both GeoJSON and CSV property names.
-   Preferred descriptions are not displayed.
-===================================================== */
-
-function createPopup(feature, type, lat, lng) {
-
-  const properties = feature.properties || {};
-
-  const name =
-    properties.name || "Unnamed Location";
-
-  const category =
-    properties.feature_type ||
-    properties.category ||
-    type;
-
-  const risk =
-    properties.risk_level ||
-    properties.risk ||
-    (type === "Evacuation Center" ? "Safe" : "Unclassified");
-
-  const barangay =
-    properties.barangay || "Not specified";
-
-  const notes =
-    properties.capacity_or_notes ||
-    properties.notes ||
-    properties.capacity ||
-    "No additional information";
-
-  const nearest =
-    properties.nearest || "";
-
-  const latitudeDirection = lat >= 0 ? "N" : "S";
-  const longitudeDirection = lng >= 0 ? "E" : "W";
-
-  return `
-    <div class="map-popup">
-
-      <h3>${escapeHTML(name)}</h3>
-
-      <p>
-        <strong>Type:</strong>
-        ${escapeHTML(category)}
-      </p>
-
-      <p>
-        <strong>Risk Level:</strong>
-
-        <span style="
-          color:${getRiskColor(risk)};
-          font-weight:bold;
-        ">
-          ${escapeHTML(risk)}
-        </span>
-      </p>
-
-      <p>
-        <strong>Barangay:</strong>
-        ${escapeHTML(barangay)}
-      </p>
-
-      <p>
-        <strong>Coordinates:</strong>
-        ${Math.abs(lat).toFixed(4)} ${latitudeDirection},
-        ${Math.abs(lng).toFixed(4)} ${longitudeDirection}
-      </p>
-
-      <p>
-        <strong>Notes:</strong>
-        ${escapeHTML(notes)}
-      </p>
-
-      ${nearest ? `
-        <p style="
-          margin-top:6px;
-          padding-top:5px;
-          border-top:1px dashed #94a3b8;
-          color:#065f46;
-          font-weight:600;
-        ">
-          <strong>Nearest Evacuation:</strong>
-          ${escapeHTML(nearest)}
-        </p>
-      ` : ""}
-
-    </div>
-  `;
-}
-
-
-/* =====================================================
-   13. LOAD HAZARDS USING L.GEOJSON()
-   Uses:
-   - fetch() to retrieve the external GeoJSON
-   - L.geoJSON() to render the FeatureCollection
-   - pointToLayer() for risk-based marker styling
-   - onEachFeature() for popup attribute extraction
-===================================================== */
-
-function loadHazards(geojson) {
-
-  if (
-    !geojson ||
-    geojson.type !== "FeatureCollection" ||
-    !Array.isArray(geojson.features)
-  ) {
-
-    throw new Error(
-      "Invalid GeoJSON FeatureCollection."
-    );
-
+  if (category.includes("flood")) {
+    return "flood";
   }
 
-
-  // Create a Leaflet GeoJSON layer.
-
-  const geoJsonLayer = L.geoJSON(geojson, {
-
-    // Only accept valid Point features.
-
-    filter: function(feature) {
-
-      if (
-        !feature.geometry ||
-        feature.geometry.type !== "Point"
-      ) {
-
-        console.warn(
-          "Skipped unsupported hazard geometry:",
-          feature
-        );
-
-        return false;
-      }
-
-      const coordinates = feature.geometry.coordinates;
-
-      if (
-        !Array.isArray(coordinates) ||
-        coordinates.length < 2
-      ) {
-        return false;
-      }
-
-      // GeoJSON coordinate order: [longitude, latitude]
-
-      const lng = Number(coordinates[0]);
-      const lat = Number(coordinates[1]);
-
-      const validCoordinates =
-        Number.isFinite(lat) &&
-        Number.isFinite(lng) &&
-        lat >= -90 &&
-        lat <= 90 &&
-        lng >= -180 &&
-        lng <= 180;
-
-      if (!validCoordinates) {
-
-        console.warn(
-          "Skipped invalid hazard coordinates:",
-          feature
-        );
-
-        return false;
-      }
-
-      return true;
-
-    },
-
-
-    // Create markers using conditional risk styling.
-
-    pointToLayer: function(feature, latlng) {
-
-      const properties = feature.properties || {};
-
-      const risk =
-        properties.risk_level ||
-        properties.risk ||
-        "Unclassified";
-
-      return L.marker(latlng, {
-
-        icon: createHazardIcon(risk)
-
-      });
-
-    },
-
-
-    // Extract feature properties and bind interactive popups.
-
-    onEachFeature: function(feature, layer) {
-
-      const properties = feature.properties || {};
-
-      const category =
-        properties.feature_type ||
-        properties.category ||
-        "Hazard";
-
-      const risk =
-        properties.risk_level ||
-        properties.risk ||
-        "Unclassified";
-
-      const name =
-        properties.name ||
-        "Unnamed Hazard";
-
-      const barangay =
-        properties.barangay ||
-        "Not specified";
-
-      const latlng = layer.getLatLng();
-
-      layer.bindPopup(
-        createPopup(
-          feature,
-          "Hazard",
-          latlng.lat,
-          latlng.lng
-        )
-      );
-
-      // Save the feature information for filtering and directory.
-
-      layer.feature = feature;
-
-    }
-
-  });
-
-
-  // Transfer the GeoJSON markers to the hazard layer
-  // and register them in the feature directory.
-
-  let loaded = 0;
-
-  geoJsonLayer.eachLayer(function(layer) {
-
-    const feature = layer.feature;
-
-    const properties = feature.properties || {};
-
-    const latlng = layer.getLatLng();
-
-    const category =
-      properties.feature_type ||
-      properties.category ||
-      "Unknown";
-
-    const risk =
-      properties.risk_level ||
-      properties.risk ||
-      "Unclassified";
-
-    allFeatures.push({
-
-      name: properties.name || "Unnamed Hazard",
-
-      type: "Hazard",
-
-      category: category,
-
-      risk: risk,
-
-      barangay: properties.barangay || "Not specified",
-
-      lat: latlng.lat,
-
-      lng: latlng.lng,
-
-      marker: layer
-
-    });
-
-    loaded++;
-
-  });
-
-
-  console.log(
-    "Hazard locations loaded using L.geoJSON():",
-    loaded
-  );
-
-  return loaded;
-
+  if (category.includes("landslide")) {
+    return "landslide";
+  }
+
+  if (
+    category.includes("evacuation") ||
+    category.includes("center")
+  ) {
+    return "evacuation center";
+  }
+
+  return category;
 }
 
+function normalizeRisk(value) {
+  const risk = normalizeText(value).toLowerCase();
 
-/* =====================================================
-   14. CSV PARSER
-===================================================== */
+  if (risk.includes("high")) return "high";
+  if (risk.includes("moderate")) return "moderate";
+  if (risk.includes("low")) return "low";
+  if (risk.includes("safe")) return "safe";
+
+  return "unknown";
+}
+
+function getRiskColor(risk) {
+  return riskColors[normalizeRisk(risk)] || riskColors.unknown;
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    };
+
+    return entities[character];
+  });
+}
+
+// CSV PARSER THAT SUPPORTS QUOTED VALUES
 
 function parseCSV(text) {
-
-  // Remove UTF-8 BOM if present.
-
-  text = text.replace(/^\uFEFF/, "");
-
   const rows = [];
-
   let row = [];
   let value = "";
   let insideQuotes = false;
 
   for (let i = 0; i < text.length; i++) {
+    const character = text[i];
+    const nextCharacter = text[i + 1];
 
-    const char = text[i];
-    const next = text[i + 1];
-
-    if (
-      char === '"' &&
-      insideQuotes &&
-      next === '"'
-    ) {
-
+    if (character === '"' && insideQuotes && nextCharacter === '"') {
       value += '"';
       i++;
-
-    }
-
-    else if (char === '"') {
-
+    } else if (character === '"') {
       insideQuotes = !insideQuotes;
-
-    }
-
-    else if (char === "," && !insideQuotes) {
-
+    } else if (character === "," && !insideQuotes) {
       row.push(value.trim());
       value = "";
-
-    }
-
-    else if (
-      (char === "\n" || char === "\r") &&
+    } else if (
+      (character === "\n" || character === "\r") &&
       !insideQuotes
     ) {
-
-      if (char === "\r" && next === "\n") {
+      if (character === "\r" && nextCharacter === "\n") {
         i++;
       }
 
@@ -629,709 +186,514 @@ function parseCSV(text) {
 
       row = [];
       value = "";
-
+    } else {
+      value += character;
     }
-
-    else {
-
-      value += char;
-
-    }
-
   }
 
+  if (value.length > 0 || row.length > 0) {
+    row.push(value.trim());
 
-  row.push(value.trim());
-
-  if (row.some(cell => cell !== "")) {
-    rows.push(row);
+    if (row.some(cell => cell !== "")) {
+      rows.push(row);
+    }
   }
-
 
   if (rows.length < 2) {
     return [];
   }
 
-
   const headers = rows[0].map(header =>
-    header.replace(/^\uFEFF/, "").trim()
+    header.replace(/^\uFEFF/, "").trim().toLowerCase()
   );
 
-
-  return rows.slice(1).map(row => {
-
-    const object = {};
+  return rows.slice(1).map(columns => {
+    const record = {};
 
     headers.forEach((header, index) => {
-
-      object[header] = (row[index] || "").trim();
-
+      record[header] = columns[index] ?? "";
     });
 
-    return object;
-
+    return record;
   });
-
 }
 
+function getCSVValue(record, possibleNames) {
+  for (const name of possibleNames) {
+    const value = record[name.toLowerCase()];
 
-/* =====================================================
-   15. LOAD EVACUATION CENTERS FROM CSV
-   Evacuation centers use distinct blue markers.
-   Preferred descriptions are not displayed.
-===================================================== */
-
-function loadEvacuationCenters(csvText) {
-
-  const centers = parseCSV(csvText);
-
-  if (!centers.length) {
-
-    throw new Error(
-      "No evacuation center records found in CSV."
-    );
-
+    if (value !== undefined && value !== "") {
+      return value;
+    }
   }
 
+  return "";
+}
 
-  let loaded = 0;
+// ==========================================
+// HAZARD DATA
+// ==========================================
 
-  centers.forEach(center => {
+function loadHazards(geojson) {
+  if (!geojson || !Array.isArray(geojson.features)) {
+    throw new Error("Invalid hazard GeoJSON format.");
+  }
 
-    const lat = Number(center.lat);
-    const lng = Number(center.lng);
+  let count = 0;
 
-
+  geojson.features.forEach(feature => {
     if (
-      !Number.isFinite(lat) ||
-      !Number.isFinite(lng) ||
-      lat < -90 ||
-      lat > 90 ||
-      lng < -180 ||
-      lng > 180
+      !feature.geometry ||
+      feature.geometry.type !== "Point" ||
+      !Array.isArray(feature.geometry.coordinates)
     ) {
-
-      console.warn(
-        "Invalid evacuation center coordinates:",
-        center
-      );
-
       return;
-
     }
 
+    const properties = feature.properties || {};
+    const coordinates = feature.geometry.coordinates;
 
-    const feature = {
+    // GeoJSON uses [longitude, latitude].
+    const longitude = Number(coordinates[0]);
+    const latitude = Number(coordinates[1]);
 
-      type: "Feature",
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+      return;
+    }
 
-      properties: {
+    const category = normalizeCategory(
+      properties.feature_type || properties.category || "Hazard"
+    );
 
-        ...center,
+    const risk = normalizeRisk(
+      properties.risk_level || properties.risk || "unknown"
+    );
 
-        name:
-          center.name ||
-          "Unnamed Evacuation Center",
+    const name =
+      properties.name ||
+      properties.barangay ||
+      "Unnamed Hazard Location";
 
-        category:
-          center.category ||
-          "Evacuation Center"
+    const barangay = properties.barangay || name;
 
-      }
+    const notes = properties.notes || "";
+    const nearest = properties.nearest || "";
 
-    };
-
-
-    const marker = L.marker(
-
-      [lat, lng],
-
+    const marker = L.circleMarker(
+      [latitude, longitude],
       {
-        icon: createEvacuationIcon()
+        radius: 8,
+        color: "#ffffff",
+        weight: 1.5,
+        fillColor: getRiskColor(risk),
+        fillOpacity: 0.9
       }
-
     );
 
+    marker.bindPopup(`
+      <div class="popup-title">${escapeHTML(name)}</div>
+      <b>Category:</b> ${escapeHTML(category)}<br>
+      <b>Risk Level:</b> ${escapeHTML(risk)}<br>
+      <b>Barangay:</b> ${escapeHTML(barangay)}<br>
+      <b>Latitude:</b> ${latitude}<br>
+      <b>Longitude:</b> ${longitude}<br>
+      ${notes ? `<b>Notes:</b> ${escapeHTML(notes)}<br>` : ""}
+      ${nearest ? `<b>Nearest:</b> ${escapeHTML(nearest)}` : ""}
+    `);
 
-    marker.bindPopup(
-
-      createPopup(
-        feature,
-        "Evacuation Center",
-        lat,
-        lng
-      )
-
-    );
-
+    hazardLayer.addLayer(marker);
 
     allFeatures.push({
-
-      name:
-        center.name ||
-        "Unnamed Evacuation Center",
-
-      type: "Evacuation Center",
-
-      category: "Evacuation Center",
-
-      risk: center.risk || "Safe",
-
-      barangay:
-        center.barangay ||
-        "Not specified",
-
-      lat: lat,
-
-      lng: lng,
-
-      marker: marker
-
+      name,
+      category,
+      risk,
+      barangay,
+      latitude,
+      longitude,
+      marker,
+      layerType: "hazard"
     });
 
-
-    loaded++;
-
+    count++;
   });
 
-
-  console.log(
-    "Evacuation centers loaded:",
-    loaded
-  );
-
-  return loaded;
-
+  return count;
 }
 
+// ==========================================
+// EVACUATION CENTER DATA
+// ==========================================
 
-/* =====================================================
-   16. FEATURE DIRECTORY
-===================================================== */
+function loadEvacuationCenters(csvText) {
+  const records = parseCSV(csvText);
+  let count = 0;
 
-function updateFeatureDirectory(features = allFeatures) {
+  records.forEach(record => {
+    const name = getCSVValue(record, [
+      "name",
+      "center_name",
+      "evacuation_center",
+      "evacuation center"
+    ]) || "Unnamed Evacuation Center";
 
-  const directory = document.getElementById("feature-list");
+    const category = "evacuation center";
 
-  if (!directory) return;
+    const risk = normalizeRisk(
+      getCSVValue(record, ["risk", "risk_level"]) || "safe"
+    );
 
-  directory.innerHTML = "";
+    const barangay = getCSVValue(record, [
+      "barangay",
+      "location"
+    ]);
 
+    const latitude = Number(
+      getCSVValue(record, ["lat", "latitude"])
+    );
 
-  if (!features.length) {
+    const longitude = Number(
+      getCSVValue(record, ["lng", "lon", "long", "longitude"])
+    );
 
-    directory.innerHTML = `
-      <li>No matching locations found.</li>
-    `;
+    const notes = getCSVValue(record, ["notes", "description"]);
+    const capacity = getCSVValue(record, ["capacity"]);
 
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+      console.warn("Skipped evacuation record with invalid coordinates:", record);
+      return;
+    }
+
+    // BLUE SQUARE WITH PLUS SYMBOL
+
+    const evacuationIcon = L.divIcon({
+      className: "custom-evacuation-marker",
+      html: `
+        <div style="
+          width: 20px;
+          height: 20px;
+          background: #3498db;
+          border: 2px solid white;
+          border-radius: 3px;
+          color: white;
+          font-size: 16px;
+          font-weight: bold;
+          line-height: 16px;
+          text-align: center;
+          box-shadow: 0 1px 5px rgba(0,0,0,0.5);
+        ">+</div>
+      `,
+      iconSize: [20, 20],
+      iconAnchor: [10, 10]
+    });
+
+    const marker = L.marker(
+      [latitude, longitude],
+      { icon: evacuationIcon }
+    );
+
+    marker.bindPopup(`
+      <div class="popup-title">${escapeHTML(name)}</div>
+      <b>Category:</b> Evacuation Center<br>
+      <b>Barangay:</b> ${escapeHTML(barangay || "Not specified")}<br>
+      <b>Latitude:</b> ${latitude}<br>
+      <b>Longitude:</b> ${longitude}<br>
+      ${capacity ? `<b>Capacity:</b> ${escapeHTML(capacity)}<br>` : ""}
+      ${notes ? `<b>Notes:</b> ${escapeHTML(notes)}` : ""}
+    `);
+
+    evacuationLayer.addLayer(marker);
+
+    allFeatures.push({
+      name,
+      category,
+      risk,
+      barangay,
+      latitude,
+      longitude,
+      marker,
+      layerType: "evacuation"
+    });
+
+    count++;
+  });
+
+  return count;
+}
+
+// ==========================================
+// FILTERS
+// ==========================================
+
+function applyFilters() {
+  hazardLayer.clearLayers();
+  evacuationLayer.clearLayers();
+
+  const selectedCategories = Array.from(
+    document.querySelectorAll(".layer-filter:checked")
+  ).map(input => normalizeCategory(input.value));
+
+  const selectedRisk = document.getElementById("risk-filter").value;
+
+  const visibleFeatures = allFeatures.filter(feature => {
+    const categoryMatch = selectedCategories.includes(feature.category);
+
+    const isEvacuation = feature.category === "evacuation center";
+
+    const riskMatch =
+      selectedRisk === "all" ||
+      isEvacuation ||
+      feature.risk === selectedRisk;
+
+    return categoryMatch && riskMatch;
+  });
+
+  visibleFeatures.forEach(feature => {
+    if (feature.layerType === "evacuation") {
+      evacuationLayer.addLayer(feature.marker);
+    } else {
+      hazardLayer.addLayer(feature.marker);
+    }
+  });
+
+  updateFeatureDirectory(visibleFeatures);
+}
+
+// ==========================================
+// FEATURE DIRECTORY
+// ==========================================
+
+function updateFeatureDirectory(features) {
+  const featureList = document.getElementById("feature-list");
+  const featureCount = document.getElementById("feature-count");
+
+  featureCount.textContent =
+    `Showing ${features.length} of ${allFeatures.length} features`;
+
+  featureList.innerHTML = "";
+
+  if (features.length === 0) {
+    featureList.innerHTML =
+      '<p class="empty-message">No features match the selected filters.</p>';
     return;
-
   }
 
-
   features.forEach(feature => {
-
-    const item = document.createElement("li");
-
+    const item = document.createElement("div");
     item.className = "feature-item";
 
-    item.innerHTML = `
+    const name = document.createElement("strong");
+    name.textContent = feature.name;
 
-      <div class="feature-info">
+    const details = document.createElement("span");
+    details.textContent =
+      `${feature.category} | ${feature.risk} | ${feature.barangay || "No barangay listed"}`;
 
-        <strong>
-          ${escapeHTML(feature.name)}
-        </strong>
-
-        <small>
-          ${escapeHTML(feature.category)} ·
-          ${escapeHTML(feature.barangay)}
-        </small>
-
-      </div>
-
-      <span style="
-        color:${getRiskColor(feature.risk)};
-        font-weight:bold;
-      ">
-        ${escapeHTML(feature.risk)}
-      </span>
-
-    `;
-
+    item.appendChild(name);
+    item.appendChild(details);
 
     item.addEventListener("click", () => {
-
       map.setView(
-
-        [feature.lat, feature.lng],
-
+        [feature.latitude, feature.longitude],
         16
-
       );
 
       feature.marker.openPopup();
-
     });
 
-
-    directory.appendChild(item);
-
+    featureList.appendChild(item);
   });
-
 }
 
 
-/* =====================================================
-   17. RISK AND CATEGORY FILTERS
-===================================================== */
 
-function applyFilters() {
+// ==========================================
+// DOWNLOAD BUTTONS
+// ==========================================
 
-  const selectedRisk =
-    document.getElementById("risk-filter")?.value || "ALL";
+function updateDownloadButtons() {
+  const csvButton = document.getElementById("downloadCSV");
+  const geojsonButton = document.getElementById("downloadGeoJSON");
+  const status = document.getElementById("download-status");
 
+  csvButton.disabled = !evacuationRawData;
+  geojsonButton.disabled = !hazardsRawData;
 
-  const selectedCategories = Array.from(
-
-    document.querySelectorAll(".layer-filter:checked")
-
-  ).map(input =>
-
-    normalizeCategory(input.value)
-
-  );
-
-
-  hazardLayer.clearLayers();
-
-  evacuationLayer.clearLayers();
-
-
-  const filteredFeatures = allFeatures.filter(feature => {
-
-    const matchesRisk =
-
-      selectedRisk.toUpperCase() === "ALL" ||
-
-      String(feature.risk).toLowerCase() ===
-      selectedRisk.toLowerCase();
-
-
-    const category = normalizeCategory(feature.category);
-
-
-    const matchesCategory =
-      selectedCategories.includes(category);
-
-
-    const matches = matchesRisk && matchesCategory;
-
-
-    if (matches) {
-
-      if (feature.type === "Hazard") {
-
-        feature.marker.addTo(hazardLayer);
-
-      }
-
-      else if (feature.type === "Evacuation Center") {
-
-        feature.marker.addTo(evacuationLayer);
-
-      }
-
-    }
-
-
-    return matches;
-
-  });
-
-
-  updateFeatureDirectory(filteredFeatures);
-
-  updateStatistics(filteredFeatures);
-
-  setText("feature-count", filteredFeatures.length);
-
-
-  console.log(
-    "Visible features:",
-    filteredFeatures.length
-  );
-
+  if (hazardsRawData && evacuationRawData) {
+    status.textContent = "Both datasets are ready for download.";
+  } else if (hazardsRawData) {
+    status.textContent = "GeoJSON is ready. CSV is not available yet.";
+  } else if (evacuationRawData) {
+    status.textContent = "CSV is ready. GeoJSON is not available yet.";
+  } else {
+    status.textContent = "Download unavailable. Check data loading.";
+  }
 }
 
-
-/* =====================================================
-   18. STATISTICS
-===================================================== */
-
-function updateStatistics(features = allFeatures) {
-
-  const hazards = features.filter(
-    item => item.type === "Hazard"
-  );
-
-
-  const centers = features.filter(
-    item => item.type === "Evacuation Center"
-  );
-
-
-  const high = hazards.filter(
-    item => String(item.risk).toLowerCase() === "high"
-  );
-
-
-  const moderate = hazards.filter(
-    item => String(item.risk).toLowerCase() === "moderate"
-  );
-
-
-  const low = hazards.filter(
-    item => String(item.risk).toLowerCase() === "low"
-  );
-
-
-  setText("hazard-count", hazards.length);
-
-  setText("evacuation-count", centers.length);
-
-  setText("high-count", high.length);
-
-  setText("moderate-count", moderate.length);
-
-  setText("low-count", low.length);
-
-}
-
-
-/* =====================================================
-   19. UPDATE HTML TEXT
-===================================================== */
-
-function setText(id, value) {
-
-  const element = document.getElementById(id);
-
-  if (element) {
-
-    element.textContent = value;
-
+function downloadFile(content, filename, mimeType) {
+  if (!content) {
+    alert("The requested file is not available.");
+    return;
   }
 
+  const blob = new Blob(
+    [content],
+    { type: mimeType }
+  );
+
+  const downloadURL = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = downloadURL;
+  link.download = filename;
+
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+
+  setTimeout(() => {
+    URL.revokeObjectURL(downloadURL);
+  }, 1500);
 }
 
+// DOWNLOAD CSV
 
-/* =====================================================
-   20. LOAD DATA FROM GITHUB
-   Uses fetch() for both external datasets.
-   No data loading status display.
-===================================================== */
+document.getElementById("downloadCSV").addEventListener("click", () => {
+  downloadFile(
+    evacuationRawData,
+    "Abuyog_Evacuation_Centers.csv",
+    "text/csv;charset=utf-8;"
+  );
+});
+
+// DOWNLOAD GEOJSON
+
+document.getElementById("downloadGeoJSON").addEventListener("click", () => {
+  downloadFile(
+    hazardsRawData,
+    "Abuyog_Hazards.geojson",
+    "application/geo+json;charset=utf-8;"
+  );
+});
+
+// ==========================================
+// LOAD MAP DATA
+// ==========================================
 
 async function loadMapData() {
+  const featureList = document.getElementById("feature-list");
 
-  allFeatures = [];
+  featureList.innerHTML =
+    '<p class="empty-message">Loading spatial data...</p>';
 
+  try {
+    const results = await Promise.allSettled([
+      fetch(HAZARDS_URL),
+      fetch(EVACUATION_URL)
+    ]);
 
-  const results = await Promise.allSettled([
+    let hazardCount = 0;
+    let evacuationCount = 0;
 
-    // Fetch the external GeoJSON file.
+    // LOAD HAZARD GEOJSON
 
-    fetch(HAZARDS_URL, {
+    if (results[0].status === "fulfilled") {
+      const response = results[0].value;
 
-      cache: "no-store"
+      if (response.ok) {
+        try {
+          hazardsRawData = await response.text();
 
-    }).then(response => {
-
-      if (!response.ok) {
-
-        throw new Error(
-          `Hazards file returned HTTP ${response.status}`
-        );
-
-      }
-
-      return response.json();
-
-    }),
-
-
-    // Fetch the raw evacuation center CSV file.
-
-    fetch(EVACUATION_URL, {
-
-      cache: "no-store"
-
-    }).then(response => {
-
-      if (!response.ok) {
-
-        throw new Error(
-          `Evacuation CSV returned HTTP ${response.status}`
-        );
-
-      }
-
-      return response.text();
-
-    })
-
-  ]);
-
-
-  let hazardCount = 0;
-
-  let evacuationCount = 0;
-
-  const errors = [];
-
-
-  /* -----------------------------------------------
-     LOAD GEOJSON
-  ----------------------------------------------- */
-
-  if (results[0].status === "fulfilled") {
-
-    try {
-
-      hazardCount = loadHazards(results[0].value);
-
-    }
-
-    catch (error) {
-
-      console.error(
-        "Hazard processing error:",
-        error
-      );
-
-      errors.push(
-        "Hazards: " + error.message
-      );
-
-    }
-
-  }
-
-  else {
-
-    console.error(
-      "Hazard fetch error:",
-      results[0].reason
-    );
-
-    errors.push(
-      "Hazards: " + results[0].reason.message
-    );
-
-  }
-
-
-  /* -----------------------------------------------
-     LOAD EVACUATION CSV
-  ----------------------------------------------- */
-
-  if (results[1].status === "fulfilled") {
-
-    try {
-
-      evacuationCount = loadEvacuationCenters(
-        results[1].value
-      );
-
-    }
-
-    catch (error) {
-
-      console.error(
-        "Evacuation processing error:",
-        error
-      );
-
-      errors.push(
-        "Evacuation centers: " + error.message
-      );
-
-    }
-
-  }
-
-  else {
-
-    console.error(
-      "Evacuation fetch error:",
-      results[1].reason
-    );
-
-    errors.push(
-      "Evacuation centers: " +
-      results[1].reason.message
-    );
-
-  }
-
-
-  /* -----------------------------------------------
-     UPDATE MAP FEATURES
-  ----------------------------------------------- */
-
-  applyFilters();
-
-
-  /* -----------------------------------------------
-     AUTOMATIC MAP ZOOM
-  ----------------------------------------------- */
-
-  if (allFeatures.length > 0) {
-
-    const bounds = L.featureGroup(
-
-      allFeatures.map(feature => feature.marker)
-
-    ).getBounds();
-
-
-    // Include Municipal Hall reference point.
-
-    bounds.extend(commandMarker.getLatLng());
-
-
-    if (bounds.isValid()) {
-
-      map.fitBounds(
-
-        bounds.pad(0.12),
-
-        {
-
-          maxZoom: 14,
-
-          padding: [30, 30]
-
+          const parsedGeoJSON = JSON.parse(hazardsRawData);
+          hazardCount = loadHazards(parsedGeoJSON);
+        } catch (error) {
+          hazardsRawData = null;
+          console.error("Error processing hazard GeoJSON:", error);
         }
-
-      );
-
+      } else {
+        console.error("Hazard GeoJSON request failed:", response.status);
+      }
+    } else {
+      console.error("Could not fetch hazard GeoJSON:", results[0].reason);
     }
 
+    // LOAD EVACUATION CSV
+
+    if (results[1].status === "fulfilled") {
+      const response = results[1].value;
+
+      if (response.ok) {
+        evacuationRawData = await response.text();
+
+        try {
+          evacuationCount = loadEvacuationCenters(evacuationRawData);
+        } catch (error) {
+          evacuationRawData = null;
+          console.error("Error processing evacuation CSV:", error);
+        }
+      } else {
+        console.error("Evacuation CSV request failed:", response.status);
+      }
+    } else {
+      console.error("Could not fetch evacuation CSV:", results[1].reason);
+    }
+
+    // UPDATE MAP AND DOWNLOAD BUTTONS
+
+    applyFilters();
+    updateDownloadButtons();
+
+    // ZOOM TO LOADED FEATURES
+
+    const featureCoordinates = allFeatures.map(feature => [
+      feature.latitude,
+      feature.longitude
+    ]);
+
+    featureCoordinates.push(COMMAND_POINT);
+
+    if (featureCoordinates.length > 1) {
+      const bounds = L.latLngBounds(featureCoordinates);
+      map.fitBounds(bounds, { padding: [30, 30] });
+    }
+
+    console.log("WebGIS data loading completed.");
+    console.log("Hazard features:", hazardCount);
+    console.log("Evacuation centers:", evacuationCount);
+    console.log("Total features:", allFeatures.length);
+
+  } catch (error) {
+    console.error("WebGIS loading error:", error);
+
+    featureList.innerHTML =
+      '<p class="empty-message">Unable to load spatial data. Check your data URLs and internet connection.</p>';
+
+    updateDownloadButtons();
   }
-
-  else {
-
-    map.setView(
-      [10.7250, 125.0020],
-      12
-    );
-
-  }
-
-
-  /* -----------------------------------------------
-     CONSOLE DIAGNOSTICS
-  ----------------------------------------------- */
-
-  console.log("========== MAP DATA REPORT ==========");
-
-  console.log(
-    "Hazard locations:",
-    hazardCount
-  );
-
-  console.log(
-    "Evacuation centers:",
-    evacuationCount
-  );
-
-  console.log(
-    "Total locations:",
-    allFeatures.length
-  );
-
-  console.log(
-    "Loading errors:",
-    errors
-  );
-
-  console.log("=====================================");
-
-
-  // Recalculate map size after loading.
-
-  map.invalidateSize();
-
 }
 
+// ==========================================
+// EVENT LISTENERS
+// ==========================================
 
-/* =====================================================
-   21. EVENT LISTENERS
-===================================================== */
+// FEATURE FILTERS
 
-// Risk filter.
+document.querySelectorAll(".layer-filter").forEach(input => {
+  input.addEventListener("change", applyFilters);
+});
 
-document.getElementById("risk-filter")
-  ?.addEventListener("change", applyFilters);
+// RISK FILTER
 
+document.getElementById("risk-filter").addEventListener("change", applyFilters);
 
-// Flood, Landslide, and Evacuation Center filters.
+// RESET MAP VIEW
 
-document.querySelectorAll(".layer-filter")
-  .forEach(input => {
+document.getElementById("btn-reset-view").addEventListener("click", () => {
+  map.setView([10.7250, 125.0020], 12);
+});
 
-    input.addEventListener(
-      "change",
-      applyFilters
-    );
+// ==========================================
+// START WEBGIS
+// ==========================================
 
-  });
-
-
-// Reset map view.
-
-document.getElementById("btn-reset-view")
-  ?.addEventListener("click", () => {
-
-    if (allFeatures.length > 0) {
-
-      const bounds = L.featureGroup(
-
-        allFeatures.map(feature => feature.marker)
-
-      ).getBounds();
-
-
-      bounds.extend(commandMarker.getLatLng());
-
-
-      map.fitBounds(
-
-        bounds.pad(0.12),
-
-        {
-          maxZoom: 14
-        }
-
-      );
-
-    }
-
-    else {
-
-      map.setView(
-        [10.7250, 125.0020],
-        12
-      );
-
-    }
-
-  });
-
-
-/* =====================================================
-   22. INITIALIZE MAP DATA
-===================================================== */
-
+updateDownloadButtons();
 loadMapData();
