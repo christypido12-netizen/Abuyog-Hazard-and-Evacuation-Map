@@ -1,483 +1,359 @@
-
-/* ==========================================
-   ABUYOG WEBGIS
-   EMERALD & OBSIDIAN THEME
-========================================== */
-
 * {
-  box-sizing: border-box;
   margin: 0;
   padding: 0;
+  box-sizing: border-box;
 }
 
 body {
-  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  background-color: #0b1120;
-  color: #f1f5f9;
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  overflow: hidden;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #0b1120;
+  color: #e5e7eb;
+  min-height: 100vh;
 }
 
+/* HEADER */
 
-/* ==========================================
-   HEADER
-========================================== */
-
-.app-header {
-  background: linear-gradient(90deg, #064e3b, #0f172a);
-  border-bottom: 3px solid #10b981;
-  padding: 12px 20px;
+.main-header {
+  min-height: 85px;
+  padding: 17px 25px;
+  background: #111827;
+  border-bottom: 2px solid #059669;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 15px;
 }
 
-.header-title h1 {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: #fff;
+.main-header h1 {
+  color: #10b981;
+  font-size: 22px;
+  margin-bottom: 6px;
 }
 
-.header-title p {
-  font-size: 0.8rem;
-  color: #a7f3d0;
-  margin-top: 4px;
-  line-height: 1.4;
+.main-header p {
+  color: #9ca3af;
+  font-size: 13px;
 }
 
-.header-badge {
-  background: #065f46;
-  color: #ecfdf5;
-  padding: 7px 12px;
-  border-radius: 6px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  border: 1px solid #34d399;
+.crs-badge {
+  background: #064e3b;
+  color: #6ee7b7;
+  border: 1px solid #059669;
+  border-radius: 5px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: bold;
   white-space: nowrap;
 }
 
+/* MAIN LAYOUT */
 
-/* ==========================================
-   MAIN LAYOUT
-========================================== */
-
-.app-main {
+.app-container {
   display: flex;
-  flex: 1;
-  min-height: 0;
+  min-height: calc(100vh - 140px);
 }
-
-
-/* ==========================================
-   SIDEBAR
-========================================== */
 
 .sidebar {
   width: 330px;
-  min-width: 300px;
+  min-width: 330px;
   background: #111827;
-  border-right: 1px solid #1f2937;
-  padding: 14px;
+  padding: 15px;
   overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  border-right: 1px solid #374151;
 }
 
-.panel-card {
-  background: #1f2937;
-  border: 1px solid #374151;
-  border-radius: 8px;
-  padding: 12px;
-}
-
-.panel-card h2 {
-  font-size: 0.82rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #34d399;
-  margin-bottom: 10px;
-}
-
-.ref-name {
-  font-weight: 600;
-  font-size: 0.95rem;
-  color: #f9fafb;
-}
-
-.ref-coords {
-  font-size: 0.8rem;
-  color: #38bdf8;
-  margin: 5px 0 12px;
-  font-family: monospace;
-}
-
-.candidate-note {
-  font-size: 0.8rem;
-  color: #d1d5db;
-  line-height: 1.5;
-}
-
-
-/* ==========================================
-   BUTTON
-========================================== */
-
-.btn-primary {
-  width: 100%;
-  padding: 9px 12px;
-  background: #059669;
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.btn-primary:hover {
-  background: #047857;
-}
-
-
-/* ==========================================
-   FILTERS
-========================================== */
-
-.filter-group {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  font-size: 0.88rem;
-  margin-bottom: 12px;
-}
-
-.filter-group label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-}
-
-.filter-group input {
-  accent-color: #10b981;
-  width: 15px;
-  height: 15px;
-}
-
-.risk-select label {
-  display: block;
-  font-size: 0.8rem;
-  color: #d1d5db;
-  margin-bottom: 5px;
-}
-
-.risk-select select {
-  width: 100%;
-  padding: 8px;
-  border-radius: 6px;
-  background: #111827;
-  color: #f8fafc;
-  border: 1px solid #4b5563;
-  cursor: pointer;
-}
-
-
-/* ==========================================
-   MAP LEGEND
-   Matches JavaScript marker symbols
-========================================== */
-
-.legend-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-  font-size: 0.84rem;
-}
-
-.legend-list li {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  color: #e5e7eb;
-}
-
-
-/* Common legend marker */
-
-.legend-marker {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-
-/* Hazard circles */
-
-.high-marker {
-  background: #e74c3c;
-  border: 3px solid #ffffff;
-  border-radius: 50%;
-  box-shadow: 0 2px 6px rgba(0,0,0,.4);
-}
-
-.moderate-marker {
-  background: #f39c12;
-  border: 3px solid #ffffff;
-  border-radius: 50%;
-  box-shadow: 0 2px 6px rgba(0,0,0,.4);
-}
-
-.low-marker {
-  background: #27ae60;
-  border: 3px solid #ffffff;
-  border-radius: 50%;
-  box-shadow: 0 2px 6px rgba(0,0,0,.4);
-}
-
-
-/* Evacuation center square */
-
-.evacuation-marker {
-  width: 20px;
-  height: 20px;
-  background: #3498db;
-  border: 2px solid #ffffff;
-  border-radius: 5px;
-  color: #ffffff;
-  font-size: 15px;
-  font-weight: bold;
-  line-height: 1;
-  box-shadow: 0 2px 6px rgba(0,0,0,.4);
-}
-
-
-/* Municipal Hall reference marker */
-
-.command-marker {
-  width: 17px;
-  height: 17px;
-  background: #3388ff;
-  border: 2px solid #ffffff;
-  border-radius: 50%;
-  box-shadow: 0 2px 6px rgba(0,0,0,.4);
-}
-
-
-/* ==========================================
-   FEATURE DIRECTORY
-========================================== */
-
-.feature-list {
-  list-style: none;
-  max-height: 220px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 10px;
-}
-
-.feature-list li {
-  padding: 8px 9px;
-  background: #111827;
-  border-radius: 6px;
-  font-size: 0.82rem;
-  cursor: pointer;
-  border-left: 4px solid #6b7280;
-  transition: background 0.2s;
-  line-height: 1.4;
-}
-
-.feature-list li:hover {
-  background: #374151;
-}
-
-.feature-info {
-  min-width: 0;
-}
-
-.feature-info strong {
-  display: block;
-  color: #f9fafb;
-}
-
-.feature-info small {
-  color: #9ca3af;
-}
-
-
-/* ==========================================
-   MAP
-========================================== */
-
-.map-wrapper {
+.map-section {
   flex: 1;
   min-width: 0;
-  padding: 10px;
-  background: #0b1120;
-  display: flex;
+  min-height: 650px;
 }
 
 #map {
   width: 100%;
   height: 100%;
-  min-height: 300px;
-  border: 2px solid #065f46;
+  min-height: 650px;
+  background: #1f2937;
+}
+
+/* PANEL CARDS */
+
+.panel-card {
+  background: #1f2937;
+  border: 1px solid #374151;
   border-radius: 8px;
-  z-index: 1;
+  padding: 14px;
+  margin-bottom: 14px;
 }
 
-
-/* ==========================================
-   LEAFLET CONTROLS
-========================================== */
-
-.leaflet-control-layers,
-.leaflet-control-zoom {
-  border: 1px solid #374151 !important;
-  border-radius: 6px !important;
-  overflow: hidden;
+.panel-card h2 {
+  color: #10b981;
+  font-size: 15px;
+  margin-bottom: 13px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #374151;
 }
 
-.leaflet-control-layers {
-  background: #111827 !important;
-  color: #f1f5f9 !important;
+.panel-card h3 {
+  color: #f3f4f6;
+  font-size: 13px;
+  margin-bottom: 8px;
 }
 
-.leaflet-control-layers label {
-  color: #f1f5f9;
+.reference-info {
+  background: #111827;
+  padding: 11px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  border-left: 3px solid #10b981;
 }
 
-.leaflet-control-layers-separator {
-  border-top: 1px solid #374151 !important;
+.reference-info h3 {
+  color: #6ee7b7;
+  margin-bottom: 8px;
 }
 
-
-/* ==========================================
-   MAP POPUPS
-========================================== */
-
-.map-popup {
-  font-family: "Segoe UI", sans-serif;
-  color: #0f172a;
-  min-width: 220px;
+.reference-info p {
+  color: #d1d5db;
+  font-size: 12px;
+  margin-top: 5px;
 }
 
-.map-popup h3 {
-  font-size: 0.95rem;
-  margin: 7px 0;
-  border-bottom: 1px solid #cbd5e1;
-  padding-bottom: 5px;
+.subheading {
+  margin-top: 12px;
 }
 
-.map-popup p {
-  font-size: 0.82rem;
-  margin: 5px 0;
-  line-height: 1.4;
-}
+/* BUTTONS */
 
-
-
-
-
-/* ==========================================
-   FOOTER
-========================================== */
-
-.app-footer {
+.action-button,
+.btn-download {
   width: 100%;
+  padding: 10px;
+  margin-top: 8px;
+  background: #059669;
+  color: #ffffff;
+  border: 1px solid #34d399;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.action-button:hover,
+.btn-download:hover:not(:disabled) {
+  background: #047857;
+}
+
+.btn-download:disabled {
+  background: #374151;
+  border-color: #4b5563;
+  color: #9ca3af;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* FILTERS */
+
+.filter-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 10px 0;
+  color: #d1d5db;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.filter-option input {
+  accent-color: #10b981;
+  cursor: pointer;
+}
+
+#risk-filter {
+  width: 100%;
+  padding: 9px;
+  background: #111827;
+  color: #e5e7eb;
+  border: 1px solid #4b5563;
+  border-radius: 5px;
+  margin-top: 5px;
+  outline: none;
+}
+
+/* LEGEND */
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+  color: #d1d5db;
+  font-size: 12px;
+}
+
+.legend-symbol {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+}
+
+.high-symbol {
+  background: #e74c3c;
+  border-radius: 50%;
+}
+
+.moderate-symbol {
+  background: #f39c12;
+  border-radius: 50%;
+}
+
+.low-symbol {
+  background: #27ae60;
+  border-radius: 50%;
+}
+
+.flood-symbol {
+  background: #e74c3c;
+  border-radius: 50%;
+}
+
+.landslide-symbol {
+  background: #f39c12;
+  border-radius: 50%;
+}
+
+.evacuation-symbol {
+  background: #3498db;
+  border-radius: 2px;
+}
+
+.command-symbol {
+  background: #10b981;
+  border-radius: 50%;
+  box-shadow: 0 0 5px #10b981;
+}
+
+/* FEATURE DIRECTORY */
+
+.directory-description {
+  color: #9ca3af;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+.feature-count {
+  color: #6ee7b7;
+  font-size: 12px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.feature-list {
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.feature-item {
+  padding: 10px;
+  background: #111827;
+  border: 1px solid #374151;
+  border-radius: 5px;
+  margin-bottom: 7px;
+  cursor: pointer;
+  transition: border 0.2s, background 0.2s;
+}
+
+.feature-item:hover {
+  background: #064e3b;
+  border-color: #10b981;
+}
+
+.feature-item strong {
+  display: block;
+  color: #f3f4f6;
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+
+.feature-item span {
+  color: #9ca3af;
+  font-size: 11px;
+}
+
+.empty-message {
+  color: #9ca3af;
+  font-size: 12px;
+  padding: 8px 0;
+}
+
+.download-status {
+  color: #9ca3af;
+  font-size: 11px;
+  line-height: 1.5;
+  margin-top: 10px;
+}
+
+/* STATISTICS */
+
+.stat-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
-  padding: 14px 22px;
-  background: #0b1120;
-  border-top: 2px solid #064e3b;
-  color: #cbd5e1;
-  flex-shrink: 0;
-}
-
-.footer-project {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.footer-project strong {
-  font-size: 13px;
-  color: #10b981;
-}
-
-.footer-project span {
-  font-size: 11px;
-  color: #94a3b8;
-}
-
-.footer-data-links {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.footer-data-label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: #94a3b8;
-}
-
-.footer-data-links a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 9px 13px;
-  background: #064e3b;
-  border: 1px solid #047857;
-  border-radius: 6px;
-  color: #d1fae5;
+  padding: 8px 0;
+  border-bottom: 1px solid #374151;
   font-size: 12px;
-  text-decoration: none;
-  transition: all 0.2s ease;
+  color: #d1d5db;
 }
 
-.footer-data-links a:hover {
-  background: #047857;
-  border-color: #10b981;
-  color: #ffffff;
-  transform: translateY(-1px);
+.stat-row:last-child {
+  border-bottom: none;
 }
 
-/* ==========================================
-   FOOTER RESPONSIVENESS
-========================================== */
-
-@media (max-width: 800px) {
-  .app-footer {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .footer-data-links {
-    width: 100%;
-  }
+.stat-row strong {
+  color: #6ee7b7;
+  font-size: 14px;
 }
 
+/* LEAFLET POPUPS */
 
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #1f2937;
+  color: #f3f4f6;
+}
 
+.leaflet-popup-content {
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.6;
+}
 
-/* ==========================================
-   SCROLLBARS
-========================================== */
+.popup-title {
+  color: #10b981;
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.popup-label {
+  color: #9ca3af;
+}
+
+/* FOOTER */
+
+.main-footer {
+  background: #111827;
+  border-top: 1px solid #374151;
+  padding: 13px;
+  text-align: center;
+  color: #9ca3af;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* SCROLLBAR */
 
 .sidebar::-webkit-scrollbar,
 .feature-list::-webkit-scrollbar {
@@ -486,49 +362,39 @@ body {
 
 .sidebar::-webkit-scrollbar-thumb,
 .feature-list::-webkit-scrollbar-thumb {
-  background: #374151;
-  border-radius: 10px;
+  background: #4b5563;
+  border-radius: 5px;
 }
 
-
-/* ==========================================
-   RESPONSIVE DESIGN
-========================================== */
+/* RESPONSIVE */
 
 @media (max-width: 800px) {
-
-  body {
-    height: auto;
-    min-height: 100vh;
-    overflow: auto;
-  }
-
-  .app-header {
-    align-items: flex-start;
+  .main-header {
     flex-direction: column;
+    align-items: flex-start;
   }
 
-  .app-main {
+  .main-header h1 {
+    font-size: 18px;
+  }
+
+  .app-container {
     flex-direction: column;
   }
 
   .sidebar {
     width: 100%;
-    min-width: 0;
+    min-width: 100%;
     max-height: none;
-    overflow: visible;
+    border-right: none;
+    border-bottom: 1px solid #374151;
   }
 
-  .map-wrapper {
-    min-height: 520px;
+  .map-section {
+    min-height: 550px;
   }
 
   #map {
-    min-height: 500px;
+    min-height: 550px;
   }
-
-  .app-footer {
-    flex-direction: column;
-  }
-
 }
