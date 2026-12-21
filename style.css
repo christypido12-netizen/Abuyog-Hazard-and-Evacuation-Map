@@ -386,101 +386,93 @@ body {
 
 
 
+
+
 /* ==========================================
-   COMPACT FOOTER
+   FOOTER
 ========================================== */
 
 .app-footer {
-  background: #111827;
-  border-top: 2px solid #065f46;
-  padding: 10px 18px;
-
+  width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 15px;
-
-  flex-shrink: 0;
   flex-wrap: wrap;
+  gap: 16px;
+  padding: 14px 22px;
+  background: #0b1120;
+  border-top: 2px solid #064e3b;
+  color: #cbd5e1;
+  flex-shrink: 0;
 }
 
 .footer-project {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  min-width: 0;
 }
 
 .footer-project strong {
-  color: #e5e7eb;
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: 13px;
+  color: #10b981;
 }
 
 .footer-project span {
-  color: #9ca3af;
-  font-size: 0.72rem;
+  font-size: 11px;
+  color: #94a3b8;
 }
 
 .footer-data-links {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 
 .footer-data-label {
-  color: #a7f3d0;
-  font-size: 0.72rem;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 1px;
+  color: #94a3b8;
 }
 
 .footer-data-links a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-
-  padding: 8px 11px;
-
+  padding: 9px 13px;
   background: #064e3b;
-  border: 1px solid #059669;
+  border: 1px solid #047857;
   border-radius: 6px;
-
-  color: #6ee7b7;
-  font-size: 0.74rem;
-  font-weight: 600;
+  color: #d1fae5;
+  font-size: 12px;
   text-decoration: none;
-
   transition: all 0.2s ease;
 }
 
 .footer-data-links a:hover {
-  background: #059669;
+  background: #047857;
+  border-color: #10b981;
   color: #ffffff;
-  border-color: #34d399;
   transform: translateY(-1px);
 }
 
-
 /* ==========================================
-   MOBILE FOOTER
+   FOOTER RESPONSIVENESS
 ========================================== */
 
 @media (max-width: 800px) {
-
   .app-footer {
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
   }
 
   .footer-data-links {
-    justify-content: flex-start;
+    width: 100%;
   }
-
 }
+
+
 
 
 /* ==========================================
