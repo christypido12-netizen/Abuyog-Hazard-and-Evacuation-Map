@@ -10,13 +10,14 @@ const HAZARDS_URL =
 const EVACUATION_URL =
   "https://raw.githubusercontent.com/christypido12-netizen/Abuyog-Hazard-and-Evacuation-Map/main/Evacuation%20Center.csv";
 
-// COMMAND REFERENCE POINT
+// MUNICIPAL REFERENCE POINT
+// Abuyog Municipal Hall / MDRRMO
 
 const COMMAND_POINT = [10.7469, 125.0127];
 
 // MAP INITIALIZATION
 
-const map = L.map("map").setView([10.7250, 125.0020], 12);
+const map = L.map("map").setView([10.7469, 125.0127], 12);
 
 // BASE MAPS
 
@@ -58,19 +59,26 @@ L.control.layers(
 const hazardLayer = L.layerGroup().addTo(map);
 const evacuationLayer = L.layerGroup().addTo(map);
 
-// COMMAND REFERENCE MARKER
+// ==========================================
+// MUNICIPAL REFERENCE MARKER
+// PURPLE STAR SYMBOL
+// ==========================================
 
-const commandMarker = L.circleMarker(COMMAND_POINT, {
-  radius: 9,
-  color: "#ffffff",
-  weight: 2,
-  fillColor: "#10b981",
-  fillOpacity: 1
+const commandIcon = L.divIcon({
+  className: "custom-command-marker",
+  html: "★",
+  iconSize: [32, 32],
+  iconAnchor: [16, 16]
+});
+
+const commandMarker = L.marker(COMMAND_POINT, {
+  icon: commandIcon,
+  zIndexOffset: 1000
 }).addTo(map);
 
 commandMarker.bindPopup(`
-  <div class="popup-title">Command Reference Point</div>
-  <strong>Abuyog Municipal Hall & MDRRMO</strong><br>
+  <div class="popup-title">Municipal Reference Point</div>
+  <strong>Abuyog Municipal Hall / MDRRMO</strong><br>
   Latitude: 10.7469° N<br>
   Longitude: 125.0127° E
 `);
@@ -150,7 +158,9 @@ function escapeHTML(value) {
   });
 }
 
+// ==========================================
 // CSV PARSER THAT SUPPORTS QUOTED VALUES
+// ==========================================
 
 function parseCSV(text) {
   const rows = [];
@@ -253,7 +263,8 @@ function loadHazards(geojson) {
     const properties = feature.properties || {};
     const coordinates = feature.geometry.coordinates;
 
-    // GeoJSON uses [longitude, latitude].
+    // GeoJSON coordinates use [longitude, latitude].
+
     const longitude = Number(coordinates[0]);
     const latitude = Number(coordinates[1]);
 
@@ -278,6 +289,8 @@ function loadHazards(geojson) {
 
     const notes = properties.notes || "";
     const nearest = properties.nearest || "";
+
+    // HAZARD MARKERS: COLOR REPRESENTS RISK LEVEL
 
     const marker = L.circleMarker(
       [latitude, longitude],
@@ -359,7 +372,10 @@ function loadEvacuationCenters(csvText) {
     const capacity = getCSVValue(record, ["capacity"]);
 
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-      console.warn("Skipped evacuation record with invalid coordinates:", record);
+      console.warn(
+        "Skipped evacuation record with invalid coordinates:",
+        record
+      );
       return;
     }
 
@@ -504,8 +520,6 @@ function updateFeatureDirectory(features) {
   });
 }
 
-
-
 // ==========================================
 // DOWNLOAD BUTTONS
 // ==========================================
@@ -610,10 +624,16 @@ async function loadMapData() {
           console.error("Error processing hazard GeoJSON:", error);
         }
       } else {
-        console.error("Hazard GeoJSON request failed:", response.status);
+        console.error(
+          "Hazard GeoJSON request failed:",
+          response.status
+        );
       }
     } else {
-      console.error("Could not fetch hazard GeoJSON:", results[0].reason);
+      console.error(
+        "Could not fetch hazard GeoJSON:",
+        results[0].reason
+      );
     }
 
     // LOAD EVACUATION CSV
@@ -622,19 +642,25 @@ async function loadMapData() {
       const response = results[1].value;
 
       if (response.ok) {
-        evacuationRawData = await response.text();
-
         try {
+          evacuationRawData = await response.text();
+
           evacuationCount = loadEvacuationCenters(evacuationRawData);
         } catch (error) {
           evacuationRawData = null;
           console.error("Error processing evacuation CSV:", error);
         }
       } else {
-        console.error("Evacuation CSV request failed:", response.status);
+        console.error(
+          "Evacuation CSV request failed:",
+          response.status
+        );
       }
     } else {
-      console.error("Could not fetch evacuation CSV:", results[1].reason);
+      console.error(
+        "Could not fetch evacuation CSV:",
+        results[1].reason
+      );
     }
 
     // UPDATE MAP AND DOWNLOAD BUTTONS
